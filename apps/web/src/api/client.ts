@@ -1,4 +1,4 @@
-import type { Health } from "@pocket-shop/shared";
+import type { Health, ProductSummary } from "@pocket-shop/shared";
 
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`/api${path}`, { signal });
@@ -7,3 +7,4 @@ async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
 }
 
 export const getHealth = (signal?: AbortSignal) => get<Health>("/health", signal);
+export const getProducts = (signal?: AbortSignal) => get<ProductSummary[]>("/products", signal);
