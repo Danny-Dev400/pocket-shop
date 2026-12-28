@@ -1,4 +1,46 @@
 # Pocket Shop
 
 A small demo store built to practice a complete QA process on a real, changing product.
-Nothing is really for sale.
+Nothing is really for sale, payments are simulated, and nobody should enter real personal data.
+
+## Structure
+
+| Folder | What it holds |
+| --- | --- |
+| `apps/web` | React and Vite. `components` are shared pieces, `features` are parts of the store, `api` holds the calls to the back end. |
+| `apps/api` | Node.js and Hono. `routes` receive requests. Every path starts with `/api`. |
+| `packages/shared` | Types that both sides must agree on. |
+
+Web and API are separate programs that share one address. Locally, Vite forwards `/api` to the API.
+On Vercel, `vercel.json` does the same with [Services](https://vercel.com/docs/services), which are in beta.
+
+## Run it
+
+Requires Node.js 22.12 or later.
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The API runs at http://localhost:3001/api/health.
+
+Before opening a pull request:
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
+
+## How changes ship
+
+1. Every change starts from a ticket and lives in its own branch, such as `ENG-5-project-setup`.
+2. A pull request describes what changed and what to check.
+3. Vercel builds a preview for the pull request and publishes `main` to production.
+
+The footer shows the version, plus the commit when the site runs on Vercel. Include both in every bug report.
+
+## Tests
+
+There are none yet, on purpose. Testing starts after version 1.0, as it often does in real products.
