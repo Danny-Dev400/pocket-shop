@@ -18,3 +18,6 @@ export type ProductSummary = {
   stock: number;
   image: string;
 };
+
+/** Everything the product page shows. */
+export type ProductDetails = ProductSummary & { description: string };

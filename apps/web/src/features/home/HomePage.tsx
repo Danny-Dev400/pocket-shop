@@ -1,7 +1,9 @@
 import { Catalog } from "../catalog/Catalog";
+import { usePageTitle } from "../../lib/usePageTitle";
 import { Storefront } from "./Storefront";
 
 export function HomePage() {
+  usePageTitle();
   return (
     <main>
       <div className="hero">

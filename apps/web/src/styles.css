@@ -95,6 +95,7 @@ button {
   justify-self: end;
 }
 
+.page,
 .catalog {
   flex: 1;
   background: var(--wall);
@@ -171,9 +172,117 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+.product a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.product a:hover h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
 .sold-out img {
   filter: grayscale(1);
   opacity: 0.45;
+}
+
+.site-header {
+  padding-block: 1rem;
+}
+
+.site-header a {
+  display: block;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  color: inherit;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.page-inner {
+  width: 100%;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding: 1.5rem 1.25rem 4rem;
+}
+
+.page a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.page h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 3rem;
+  align-items: start;
+  margin-top: 1.5rem;
+}
+
+.details img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid var(--ink);
+}
+
+.details p {
+  max-width: 40ch;
+  margin: 1rem 0 0;
+}
+
+.details .price {
+  margin-top: 0.5rem;
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.quantity {
+  margin-top: 1.5rem;
+}
+
+.quantity label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.quantity div {
+  display: flex;
+}
+
+.quantity button {
+  width: 2.75rem;
+  padding: 0;
+  font-size: 1.25rem;
+}
+
+.quantity button:disabled {
+  background: var(--wall);
+  color: #6b6863;
+  cursor: not-allowed;
+}
+
+.quantity input {
+  width: 4rem;
+  border-inline: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .site-footer {
@@ -195,6 +304,10 @@ button {
   .hero {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
+  }
+
+  .details {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hero svg {
