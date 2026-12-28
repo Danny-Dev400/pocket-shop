@@ -25,6 +25,8 @@ npm run dev
 
 Open http://localhost:5173. The API runs at http://localhost:3001/api/health.
 
+The first run creates a local Postgres database in `apps/api/.data` with 12 sample products. There is nothing to install or configure.
+
 Before opening a pull request:
 
 ```bash
@@ -32,6 +34,17 @@ npm run lint
 npm run typecheck
 npm run build
 ```
+
+## Database
+
+| Where | Database |
+| --- | --- |
+| Your computer | Postgres inside the API process. `npm run db:reset` rebuilds it with the sample products. Stop `npm run dev` first. |
+| Pull request preview | A Neon branch copied from production, so testing never touches real data. |
+| Production | The main Neon branch. |
+
+To change the tables, edit `apps/api/src/db/schema.ts`, run `npm run db:generate` and commit the new file in `apps/api/migrations`.
+Every Vercel build applies pending migrations before the new version goes live, so the previous version must keep working with the new tables.
 
 ## How changes ship
 

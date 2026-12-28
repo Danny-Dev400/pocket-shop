@@ -14,7 +14,9 @@
     "dev": "concurrently --kill-others --names web,api \"npm run dev -w @pocket-shop/web\" \"npm run dev -w @pocket-shop/api\"",
     "build": "npm run build -w @pocket-shop/web",
     "lint": "eslint .",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:generate": "npm run db:generate -w @pocket-shop/api",
+    "db:reset": "npm run db:reset -w @pocket-shop/api"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -24,5 +26,10 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.79.0"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.28.0"
+    }
   }
 }
