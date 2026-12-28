@@ -6,3 +6,15 @@ export type Health = {
   /** Short commit of the running build, or null outside Vercel. */
   commit: string | null;
 };
+
+/** What the catalog needs to show one product. */
+export type ProductSummary = {
+  id: number;
+  slug: string;
+  name: string;
+  /** Whole number of US cents. */
+  priceCents: number;
+  /** Units left. Zero means sold out. */
+  stock: number;
+  image: string;
+};
