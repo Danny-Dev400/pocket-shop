@@ -22,19 +22,6 @@ export type ProductSummary = {
 /** Everything the product page shows. */
 export type ProductDetails = ProductSummary & { description: string };
 
-const SHIPPING_CENTS = 500;
-const FREE_SHIPPING_FROM_CENTS = 5000;
-
-/** The only place that knows the shipping rules. Both sides must use it. */
-export function orderTotals(lines: { priceCents: number; quantity: number }[]) {
-  const subtotalCents = lines.reduce((sum, line) => sum + line.priceCents * line.quantity, 0);
-  const missing = FREE_SHIPPING_FROM_CENTS - subtotalCents;
-  const shippingCents = lines.length > 0 && missing > 0 ? SHIPPING_CENTS : 0;
-  return {
-    subtotalCents,
-    shippingCents,
-    totalCents: subtotalCents + shippingCents,
-    /** What is still missing for free shipping, or zero. */
-    toFreeShippingCents: Math.max(0, missing),
-  };
-}
+export * from "./cart.js";
+export * from "./customer.js";
+export * from "./money.js";

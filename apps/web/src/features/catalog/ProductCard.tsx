@@ -1,6 +1,5 @@
-import type { ProductSummary } from "@pocket-shop/shared";
+import { formatCents, type ProductSummary } from "@pocket-shop/shared";
 import { Link } from "react-router";
-import { formatCents } from "../../lib/money";
 
 export function ProductCard({ product }: { product: ProductSummary }) {
   const soldOut = product.stock === 0;

@@ -1,8 +1,5 @@
-import type { ProductSummary } from "@pocket-shop/shared";
+import type { CartItem, ProductSummary, Quote } from "@pocket-shop/shared";
 import { useSyncExternalStore } from "react";
-
-/** Only what the shopper chose. Names, prices and stock always come from the API. */
-export type CartItem = { slug: string; quantity: number };
 
 const KEY = "pocket-shop-cart";
 const listeners = new Set<() => void>();
@@ -12,18 +9,22 @@ function read(): CartItem[] {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
     if (!Array.isArray(saved)) return [];
-    const quantities = new Map<string, number>();
+    const valid = new Map<string, CartItem>();
     for (const item of saved as (Partial<CartItem> | null)[]) {
-      const quantity = item?.quantity;
-      if (typeof item?.slug === "string" && Number.isSafeInteger(quantity) && quantity! > 0) {
-        quantities.set(item.slug, quantity!);
-      }
+      if (typeof item?.slug !== "string" || !isPositiveInteger(item.quantity)) continue;
+      const seenPriceCents = isPositiveInteger(item.seenPriceCents) ? item.seenPriceCents : undefined;
+      valid.set(item.slug, { slug: item.slug, quantity: item.quantity, seenPriceCents });
     }
-    return Array.from(quantities, ([slug, quantity]) => ({ slug, quantity }));
+    return [...valid.values()];
   } catch {
     // Storage is blocked or its content is damaged: start with an empty cart.
     return [];
   }
+}
+
+// A hoisted function on purpose: read() already runs while this file loads.
+function isPositiveInteger(value: unknown): value is number {
+  return Number.isSafeInteger(value) && (value as number) > 0;
 }
 
 function save(next: CartItem[]) {
@@ -48,43 +49,28 @@ window.addEventListener("storage", (event) => {
   listeners.forEach((notify) => notify());
 });
 
-export const useCart = () => useSyncExternalStore(subscribe, () => items);
+export const getCart = () => items;
+
+export const useCart = () => useSyncExternalStore(subscribe, getCart);
 
 export const countItems = (cart: CartItem[]) => cart.reduce((sum, item) => sum + item.quantity, 0);
 
 /** Sets how many units the cart holds. Zero removes the product. */
-export function setQuantity(slug: string, quantity: number) {
+export function setQuantity(product: ProductSummary, quantity: number) {
+  const { slug, priceCents } = product;
+  const line = { slug, quantity, seenPriceCents: priceCents };
   if (quantity <= 0) save(items.filter((item) => item.slug !== slug));
-  else if (items.some((item) => item.slug === slug)) {
-    save(items.map((item) => (item.slug === slug ? { slug, quantity } : item)));
-  } else save([...items, { slug, quantity }]);
+  else if (items.some((item) => item.slug === slug)) save(items.map((item) => (item.slug === slug ? line : item)));
+  else save([...items, line]);
 }
 
 /** Adds units to the ones already in the cart, never past the stock. */
 export function addToCart(product: ProductSummary, quantity: number) {
   const current = items.find((item) => item.slug === product.slug)?.quantity ?? 0;
-  setQuantity(product.slug, Math.min(product.stock, current + quantity));
+  setQuantity(product, Math.min(product.stock, current + quantity));
 }
 
-/** Fits the cart to what the shop can sell now. Returns a message for each change. */
-export function fitToStock(products: ProductSummary[]): string[] {
-  const changes: string[] = [];
-  const next = items.flatMap((item) => {
-    const product = products.find(({ slug }) => slug === item.slug);
-    if (!product) {
-      changes.push("One product is no longer for sale, so we removed it.");
-      return [];
-    }
-    if (product.stock === 0) {
-      changes.push(`${product.name} sold out, so we removed it.`);
-      return [];
-    }
-    if (item.quantity > product.stock) {
-      changes.push(`${product.name}: only ${product.stock} left, so we changed your quantity.`);
-      return [{ ...item, quantity: product.stock }];
-    }
-    return [item];
-  });
-  if (changes.length > 0) save(next);
-  return changes;
+/** Makes the cart match what the shopper has just been shown. */
+export function acceptQuote({ lines }: Quote) {
+  save(lines.map(({ product, quantity }) => ({ slug: product.slug, quantity, seenPriceCents: product.priceCents })));
 }

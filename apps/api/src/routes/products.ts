@@ -1,17 +1,9 @@
 import type { ProductDetails, ProductSummary } from "@pocket-shop/shared";
 import { and, asc, eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { summary } from "../catalog.js";
 import { getDb } from "../db/client.js";
 import { products as table } from "../db/schema.js";
-
-const summary = {
-  id: table.id,
-  slug: table.slug,
-  name: table.name,
-  priceCents: table.priceCents,
-  stock: table.stock,
-  image: table.image,
-};
 
 export const products = new Hono();
 

@@ -1,7 +1,6 @@
-import type { ProductSummary } from "@pocket-shop/shared";
+import { formatCents, type ProductSummary } from "@pocket-shop/shared";
 import { Link } from "react-router";
 import { QuantityPicker } from "../../components/QuantityPicker";
-import { formatCents } from "../../lib/money";
 
 type Props = {
   product: ProductSummary;
