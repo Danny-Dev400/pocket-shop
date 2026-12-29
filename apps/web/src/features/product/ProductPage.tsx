@@ -1,10 +1,9 @@
-import type { ProductDetails } from "@pocket-shop/shared";
+import { formatCents, type ProductDetails } from "@pocket-shop/shared";
 import { Link, useParams } from "react-router";
 import { getProduct } from "../../api/client";
 import { useRequest } from "../../api/useRequest";
 import { LoadError } from "../../components/LoadError";
 import { NotFound } from "../../components/NotFound";
-import { formatCents } from "../../lib/money";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { AddToCart } from "./AddToCart";
 
