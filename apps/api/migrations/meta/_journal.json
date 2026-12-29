@@ -15,6 +15,13 @@
       "when": 1798504421897,
       "tag": "0001_add_checkout_id",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798505373449,
+      "tag": "0002_add_admin",
+      "breakpoints": true
     }
   ]
 }

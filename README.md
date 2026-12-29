@@ -46,6 +46,15 @@ npm run build
 To change the tables, edit `apps/api/src/db/schema.ts`, run `npm run db:generate` and commit the new file in `apps/api/migrations`.
 Every Vercel build applies pending migrations before the new version goes live, so the previous version must keep working with the new tables.
 
+## Admin
+
+The admin manages products and reads orders at `/admin`. Sign-in uses one password, `ADMIN_PASSWORD`:
+
+- On your computer it is `local-admin-only`, unless you set another one.
+- On Vercel, set your own with at least 12 characters, a different one for Preview and for Production, then deploy again. Until then nobody can sign in. The development password is refused.
+
+Changing the password ends every open session. After 5 failed attempts from the same network address, sign-in waits 15 minutes.
+
 ## How changes ship
 
 1. Every change starts from a ticket and lives in its own branch, such as `ENG-5-project-setup`.

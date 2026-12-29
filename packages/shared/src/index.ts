@@ -26,3 +26,4 @@ export * from "./cart.js";
 export * from "./customer.js";
 export * from "./money.js";
 export * from "./payment.js";
+export * from "./admin.js";

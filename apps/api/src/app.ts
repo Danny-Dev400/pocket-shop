@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { admin } from "./routes/admin.js";
 import { checkout } from "./routes/checkout.js";
 import { health } from "./routes/health.js";
 import { orders } from "./routes/orders.js";
@@ -7,6 +8,7 @@ import { products } from "./routes/products.js";
 // Vercel runs this default export. Local development starts it from dev.ts.
 const app = new Hono().basePath("/api");
 
+app.route("/admin", admin);
 app.route("/checkout", checkout);
 app.route("/health", health);
 app.route("/orders", orders);
