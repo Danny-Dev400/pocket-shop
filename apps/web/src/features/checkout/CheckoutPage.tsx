@@ -1,23 +1,27 @@
-import { checkCustomer, type Customer, type CustomerErrors } from "@pocket-shop/shared";
+import { checkCustomer, type Customer, type CustomerErrors, type PaymentResult, type Receipt } from "@pocket-shop/shared";
 import { useState } from "react";
-import { ApiError, type CheckoutReview, postCheckout } from "../../api/client";
+import { ApiError, type CheckoutReview, postCheckout, postOrder } from "../../api/client";
 import { LoadError } from "../../components/LoadError";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { CartChanges } from "../cart/CartChanges";
 import { CartSummary } from "../cart/CartSummary";
-import { acceptQuote, getCart } from "../cart/cartStore";
+import { acceptQuote, getCart, toItems } from "../cart/cartStore";
 import { EmptyCart } from "../cart/EmptyCart";
 import { useCartQuote } from "../cart/useCartQuote";
 import { DetailsForm } from "./DetailsForm";
+import { closePurchase, openPurchase } from "./openPurchase";
+import { OrderPaid } from "./OrderPaid";
+import type { PaymentMessage } from "./PaymentForm";
 import { Review } from "./Review";
 
 const BLANK: Customer = { name: "", email: "", address: "", city: "", postalCode: "" };
 
 export function CheckoutPage() {
   usePageTitle("Checkout");
-  const { state, retry, isEmpty, changes, quote } = useCartQuote();
+  const { state, retry, isEmpty, changes, receipt: earlier, quote } = useCartQuote();
   const [customer, setCustomer] = useState(BLANK);
   const [review, setReview] = useState<CheckoutReview | null>(null);
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
 
   /** Returns the messages to show, or nothing when the shopper can go on. */
   async function submit(): Promise<{ fields?: CustomerErrors; failed?: boolean }> {
@@ -35,7 +39,41 @@ export function CheckoutPage() {
     }
   }
 
-  if (review) return <Review review={review} onEdit={() => setReview(null)} />;
+  /** Pays for exactly what the review shows. Returns the message to show, or nothing when there is none. */
+  async function pay({ customer, quote }: CheckoutReview, payment: PaymentResult): Promise<PaymentMessage | undefined> {
+    const items = toItems(quote.lines);
+    try {
+      const paid = await postOrder({
+        checkoutId: openPurchase(items),
+        customer,
+        items,
+        totalCents: quote.totalCents,
+        payment,
+      });
+      closePurchase({ paid: true });
+      setReceipt(paid);
+    } catch (error) {
+      if (!(error instanceof ApiError)) return "failed";
+      if (error.quote) {
+        closePurchase({ paid: false });
+        acceptQuote(error.quote);
+        setReview({ customer, quote: error.quote });
+        return;
+      }
+      if (error.status === 402) {
+        closePurchase({ paid: false });
+        return "declined";
+      }
+      return error.status === 504 ? "no_response" : "failed";
+    }
+  }
+
+  if (receipt) return <OrderPaid receipt={receipt} />;
+  if (earlier) return <OrderPaid receipt={earlier} earlier />;
+  // An empty cart here means that it was paid for or emptied in another tab, unless the review explains it.
+  if (review && (!isEmpty || review.quote.changes.length > 0)) {
+    return <Review review={review} onEdit={() => setReview(null)} onPay={(payment) => pay(review, payment)} />;
+  }
   return (
     <>
       <h1>Checkout</h1>

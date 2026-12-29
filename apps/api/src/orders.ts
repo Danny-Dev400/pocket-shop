@@ -1,0 +1,80 @@
+import { randomInt } from "node:crypto";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { summary } from "./catalog.js";
+import { type Db, getDb } from "./db/client.js";
+import { orderItems, orders, products } from "./db/schema.js";
+import { type CartItem, type Customer, type Quote, quoteCart, type Receipt } from "./shared.js";
+
+type Purchase = { checkoutId: string; customer: Customer; items: CartItem[]; totalCents: number };
+
+type Outcome = { receipt: Receipt; quote?: undefined } | { quote: Quote; receipt?: undefined };
+
+type Transaction = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+/** The paid order of a checkout, if there is one. */
+export async function findReceipt(checkoutId: string, db: Db | Transaction = getDb()): Promise<Receipt | undefined> {
+  const [order] = await db
+    .select({ number: orders.number, totalCents: orders.totalCents })
+    .from(orders)
+    .where(eq(orders.checkoutId, checkoutId));
+  return order;
+}
+
+/**
+ * Creates a paid order and takes its units from the stock, all or nothing.
+ * A checkout ends in one order at most, however many times this runs.
+ */
+export function placePaidOrder({ checkoutId, customer, items, totalCents }: Purchase): Promise<Outcome> {
+  return getDb().transaction(async (tx) => {
+    // Locks the products until the end, always in the same order so two purchases cannot block each other.
+    const slugs = items.map(({ slug }) => slug);
+    const current = await tx
+      .select(summary)
+      .from(products)
+      .where(and(eq(products.active, true), inArray(products.slug, slugs)))
+      .orderBy(asc(products.id))
+      .for("update");
+
+    // After the lock: a double click waits above and finds here the order made by the first click.
+    const paid = await findReceipt(checkoutId, tx);
+    if (paid) return { receipt: paid };
+
+    const quote = quoteCart(items, current);
+    if (quote.changes.length > 0 || quote.totalCents !== totalCents) return { quote };
+
+    const { subtotalCents, shippingCents } = quote;
+    const [order] = await tx
+      .insert(orders)
+      .values({ ...customer, checkoutId, number: newNumber(), status: "paid", subtotalCents, shippingCents, totalCents })
+      .onConflictDoNothing({ target: orders.checkoutId })
+      .returning({ id: orders.id, number: orders.number, totalCents: orders.totalCents });
+    if (!order) {
+      // Only when the same checkout is paid twice at once with different products.
+      const receipt = await findReceipt(checkoutId, tx);
+      if (!receipt) throw new Error("The order was neither created nor found");
+      return { receipt };
+    }
+
+    await tx.insert(orderItems).values(
+      quote.lines.map(({ product, quantity }) => ({
+        orderId: order.id,
+        productId: product.id,
+        productName: product.name,
+        unitPriceCents: product.priceCents,
+        quantity,
+      })),
+    );
+    for (const { product, quantity } of quote.lines) {
+      await tx
+        .update(products)
+        .set({ stock: sql`${products.stock} - ${quantity}` })
+        .where(eq(products.id, product.id));
+    }
+    return { receipt: { number: order.number, totalCents: order.totalCents } };
+  });
+}
+
+// Without 0, O, 1, I or L, which are easy to confuse when reading a number aloud.
+const LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+
+const newNumber = () => `PS-${Array.from({ length: 8 }, () => LETTERS[randomInt(LETTERS.length)]).join("")}`;

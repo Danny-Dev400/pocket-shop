@@ -1,19 +1,27 @@
+import type { PaymentResult } from "@pocket-shop/shared";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import type { CheckoutReview } from "../../api/client";
 import { CartChanges } from "../cart/CartChanges";
 import { CartSummary } from "../cart/CartSummary";
 import { EmptyCart } from "../cart/EmptyCart";
+import { PaymentForm, type PaymentMessage } from "./PaymentForm";
 
-export function Review({ review, onEdit }: { review: CheckoutReview; onEdit: () => void }) {
+type Props = {
+  review: CheckoutReview;
+  onEdit: () => void;
+  onPay: (result: PaymentResult) => Promise<PaymentMessage | undefined>;
+};
+
+export function Review({ review, onEdit, onPay }: Props) {
   const { customer, quote } = review;
   const title = useRef<HTMLHeadingElement>(null);
 
-  // The form is gone, so take keyboard and screen reader users to the new content.
+  // A new review, or one with new amounts: take keyboard and screen reader users to its start.
   useEffect(() => {
     title.current?.focus();
     window.scrollTo(0, 0);
-  }, []);
+  }, [quote]);
 
   return (
     <>
@@ -41,8 +49,8 @@ export function Review({ review, onEdit }: { review: CheckoutReview; onEdit: () 
             </button>
           </section>
           <CartSummary quote={quote} showProducts>
-            <p>Payment is not available yet. Nothing has been ordered.</p>
             <Link to="/cart">Change cart</Link>
+            <PaymentForm totalCents={quote.totalCents} onPay={onPay} />
           </CartSummary>
         </div>
       )}

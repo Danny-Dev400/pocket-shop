@@ -23,6 +23,8 @@ export const orders = pgTable(
   "orders",
   {
     id: uuid().primaryKey().defaultRandom(),
+    /** Chosen by the browser for each purchase. Being unique is what makes retries safe. */
+    checkoutId: uuid("checkout_id").notNull().unique(),
     number: text().notNull().unique(),
     status: text({ enum: ["pending", "paid"] }).notNull().default("pending"),
     name: text().notNull(),

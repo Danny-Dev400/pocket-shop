@@ -8,6 +8,13 @@
       "when": 1798501174922,
       "tag": "0000_create_products_and_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798504421897,
+      "tag": "0001_add_checkout_id",
+      "breakpoints": true
     }
   ]
 }
