@@ -2,6 +2,10 @@ import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration } from "
 import { NotFound } from "./components/NotFound";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
+import { AdminArea } from "./features/admin/AdminArea";
+import { OrdersPage } from "./features/admin/OrdersPage";
+import { EditProductPage, NewProductPage } from "./features/admin/ProductEditPage";
+import { ProductsPage } from "./features/admin/ProductsPage";
 import { CartPage } from "./features/cart/CartPage";
 import { CheckoutPage } from "./features/checkout/CheckoutPage";
 import { HomePage } from "./features/home/HomePage";
@@ -13,6 +17,16 @@ const router = createBrowserRouter([
     element: <Shell />,
     children: [
       { index: true, element: <HomePage /> },
+      {
+        path: "admin",
+        element: <AdminArea />,
+        children: [
+          { index: true, element: <ProductsPage /> },
+          { path: "products/new", element: <NewProductPage /> },
+          { path: "products/:id", element: <EditProductPage /> },
+          { path: "orders", element: <OrdersPage /> },
+        ],
+      },
       {
         element: <InnerPage />,
         children: [

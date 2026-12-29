@@ -5,12 +5,22 @@ import type {
   Health,
   PaymentResult,
   ProductDetails,
+  ProductErrors,
   ProductSummary,
   Quote,
   Receipt,
 } from "@pocket-shop/shared";
 
 export type CheckoutReview = { customer: Customer; quote: Quote };
+
+type Details = {
+  fields?: CustomerErrors & ProductErrors;
+  quote?: Quote;
+  /** How long to wait before signing in again. */
+  minutes?: number;
+  /** The current stock, when it changed during an edit. */
+  stock?: number;
+};
 
 export class ApiError extends Error {
   readonly status: number;
@@ -19,18 +29,21 @@ export class ApiError extends Error {
   /** The cart as it can be sold now, when prices or stock changed. */
   readonly quote?: Quote;
 
-  constructor(path: string, status: number, details: { fields?: CustomerErrors; quote?: Quote } | null) {
+  readonly details: Details | null;
+
+  constructor(path: string, status: number, details: Details | null) {
     super(`${path} answered ${status}`);
     this.status = status;
+    this.details = details;
     this.fields = details?.fields;
     this.quote = details?.quote;
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, init);
   if (response.ok) return (await response.json()) as T;
-  const details = (await response.json().catch(() => null)) as { fields?: CustomerErrors; quote?: Quote } | null;
+  const details = (await response.json().catch(() => null)) as Details | null;
   throw new ApiError(path, response.status, details);
 }
 
@@ -39,9 +52,9 @@ export const getProducts = (signal?: AbortSignal) => request<ProductSummary[]>("
 export const getProduct = (slug: string, signal?: AbortSignal) =>
   request<ProductDetails>(`/products/${encodeURIComponent(slug)}`, { signal });
 
-const post = <T>(path: string, body: unknown) =>
+export const post = <T>(path: string, body: unknown, method = "POST") =>
   request<T>(path, {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });

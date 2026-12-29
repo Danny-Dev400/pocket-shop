@@ -61,3 +61,16 @@ export const orderItems = pgTable(
     check("order_items_quantity_positive", sql`${t.quantity} > 0`),
   ],
 );
+
+export const adminSessions = pgTable("admin_sessions", {
+  /** Never the token itself, so reading this table does not let anyone sign in. */
+  tokenHash: text("token_hash").primaryKey(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+export const signInAttempts = pgTable("sign_in_attempts", {
+  /** A keyed hash of the network address, never the address. */
+  client: text().primaryKey(),
+  failures: integer().notNull(),
+  lastFailureAt: timestamp("last_failure_at", { withTimezone: true }).notNull(),
+});
