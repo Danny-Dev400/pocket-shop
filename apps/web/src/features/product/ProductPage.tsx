@@ -1,13 +1,12 @@
 import type { ProductDetails } from "@pocket-shop/shared";
-import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { getProduct } from "../../api/client";
 import { useRequest } from "../../api/useRequest";
 import { LoadError } from "../../components/LoadError";
 import { NotFound } from "../../components/NotFound";
-import { QuantityPicker } from "../../components/QuantityPicker";
 import { formatCents } from "../../lib/money";
 import { usePageTitle } from "../../lib/usePageTitle";
+import { AddToCart } from "./AddToCart";
 
 export function ProductPage() {
   const { slug = "" } = useParams();
@@ -23,9 +22,6 @@ function Product({ slug }: { slug: string }) {
 }
 
 function Details({ product }: { product: ProductDetails }) {
-  const [wanted, setWanted] = useState(1);
-  // Stock can drop while the page refreshes, so the choice never passes what is left.
-  const quantity = Math.min(wanted, product.stock);
   usePageTitle(product.name);
 
   return (
@@ -40,7 +36,7 @@ function Details({ product }: { product: ProductDetails }) {
           <p>
             <strong>{availability(product.stock)}</strong>
           </p>
-          {product.stock > 0 && <QuantityPicker value={quantity} max={product.stock} onChange={setWanted} />}
+          {product.stock > 0 && <AddToCart product={product} />}
         </div>
       </article>
     </>
