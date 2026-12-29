@@ -66,7 +66,7 @@ button {
   width: 100%;
   max-width: 1160px;
   margin-inline: auto;
-  padding: 2rem 1.25rem 0;
+  padding: 1rem 1.25rem 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 3rem;
@@ -193,16 +193,29 @@ button {
   padding-block: 1rem;
 }
 
-.site-header a {
-  display: block;
+.site-header div {
+  display: flex;
+  align-items: baseline;
   max-width: 1160px;
   margin-inline: auto;
   padding-inline: 1.25rem;
+}
+
+.site-header a {
   color: inherit;
+}
+
+.shop-name {
   font-size: 1.5rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   text-decoration: none;
+}
+
+.cart-link {
+  margin-left: auto;
+  font-weight: 700;
+  text-underline-offset: 3px;
 }
 
 .page-inner {
@@ -264,6 +277,7 @@ button {
 
 .quantity div {
   display: flex;
+  width: max-content;
 }
 
 .quantity button {
@@ -283,6 +297,110 @@ button {
   border-inline: 0;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+.add-to-cart > button {
+  margin-top: 1rem;
+}
+
+.text-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.page h1:focus {
+  outline: none;
+}
+
+.cart-changes {
+  margin: 1.5rem 0 0;
+  padding: 0.75rem 1rem;
+  list-style: none;
+  background: var(--sun);
+}
+
+.cart {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 2rem 3rem;
+  align-items: start;
+  margin-top: 1.5rem;
+}
+
+.cart h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cart-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cart-line {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) auto;
+  gap: 0 1.25rem;
+  padding-block: 1.5rem;
+  border-top: 2px solid var(--ink);
+}
+
+.cart-line img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid var(--ink);
+}
+
+.cart-line p {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-line .quantity {
+  margin-top: 0.75rem;
+}
+
+.cart-line .line-total {
+  font-weight: 700;
+}
+
+.summary {
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--ink);
+}
+
+.summary dl {
+  margin: 0.75rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.summary dd {
+  margin: 0;
+}
+
+.summary .total {
+  margin-top: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.summary p {
+  margin: 1rem 0 0;
 }
 
 .site-footer {
@@ -306,8 +424,14 @@ button {
     gap: 2rem;
   }
 
-  .details {
+  .details,
+  .cart {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cart-line {
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    column-gap: 1rem;
   }
 
   .hero svg {

@@ -2,6 +2,7 @@ import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration } from "
 import { NotFound } from "./components/NotFound";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
+import { CartPage } from "./features/cart/CartPage";
 import { HomePage } from "./features/home/HomePage";
 import { ProductPage } from "./features/product/ProductPage";
 
@@ -14,6 +15,7 @@ const router = createBrowserRouter([
         element: <InnerPage />,
         children: [
           { path: "products/:slug", element: <ProductPage /> },
+          { path: "cart", element: <CartPage /> },
           { path: "*", element: <NotFound what="Page" /> },
         ],
       },
