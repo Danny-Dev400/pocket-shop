@@ -1,5 +1,6 @@
 import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration } from "react-router";
 import { NotFound } from "./components/NotFound";
+import { QaBanner } from "./components/QaBanner";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
 import { AdminArea } from "./features/admin/AdminArea";
@@ -48,6 +49,7 @@ export function App() {
 function Shell() {
   return (
     <>
+      <QaBanner />
       <Outlet />
       <SiteFooter />
       <ScrollRestoration />

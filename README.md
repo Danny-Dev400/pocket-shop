@@ -41,6 +41,7 @@ npm run build
 | --- | --- |
 | Your computer | Postgres inside the API process. `npm run db:reset` rebuilds it with the sample products. Stop `npm run dev` first. |
 | Pull request preview | A Neon branch copied from production, so testing never touches real data. |
+| QA | Its own Neon database. Reset it from `/admin` in QA. |
 | Production | The main Neon branch. |
 
 To change the tables, edit `apps/api/src/db/schema.ts`, run `npm run db:generate` and commit the new file in `apps/api/migrations`.
@@ -59,7 +60,16 @@ Changing the password ends every open session. After 5 failed attempts from the 
 
 1. Every change starts from a ticket and lives in its own branch, such as `ENG-5-project-setup`.
 2. A pull request describes what changed and what to check.
-3. Vercel builds a preview for the pull request and publishes `main` to production.
+3. Vercel builds a preview for the pull request.
+4. Merging to `main` publishes to QA, where changes are tested together.
+5. A pull request from `main` to `production` publishes to customers. Use a merge commit, never a squash.
+
+| Environment | Vercel project | Publishes | `APP_ENV` |
+| --- | --- | --- | --- |
+| QA | `pocket-shop-qa` | `main` | `qa` |
+| Production | `pocket-shop` | `production` | Not set |
+
+Each project has its own database and its own `ADMIN_PASSWORD`. `/api/health` names the environment, version and commit.
 
 Released versions and their known issues are in the [changelog](CHANGELOG.md).
 

@@ -27,3 +27,5 @@ export const createProduct = (product: ProductInput) => signedIn(post<AdminProdu
 /** `seenStock` is the stock shown when the edit began, so a sale made meanwhile is not undone. */
 export const updateProduct = (id: number, product: ProductInput, seenStock: number) =>
   signedIn(post<AdminProduct>(`/admin/products/${id}`, { ...product, seenStock }, "PUT"));
+
+export const resetQaData = () => signedIn(post<{ products: number }>("/admin/reset", {}));

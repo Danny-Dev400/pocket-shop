@@ -1,10 +1,12 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { environmentOf } from "../../packages/shared/src/environment.ts";
 import root from "../../package.json" with { type: "json" };
 
 export default defineConfig({
   plugins: [react()],
   define: {
+    __APP_ENVIRONMENT__: JSON.stringify(environmentOf(process.env)),
     __APP_VERSION__: JSON.stringify(root.version),
     __APP_COMMIT__: JSON.stringify(process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? ""),
   },

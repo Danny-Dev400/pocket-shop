@@ -1,3 +1,4 @@
 /** Set at build time in vite.config.ts. */
 declare const __APP_VERSION__: string;
 declare const __APP_COMMIT__: string;
+declare const __APP_ENVIRONMENT__: import("@pocket-shop/shared").Environment;

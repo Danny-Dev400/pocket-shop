@@ -664,6 +664,29 @@ button[aria-disabled="true"] {
   gap: 1.5rem;
 }
 
+.reset-qa {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--ink);
+}
+
+.reset-qa h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.reset-qa .text-button {
+  margin-left: 1.25rem;
+}
+
+.qa-banner {
+  margin: 0;
+  padding: 0.5rem 1.25rem;
+  background: var(--glass);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
 .site-footer {
   display: flex;
   flex-wrap: wrap;

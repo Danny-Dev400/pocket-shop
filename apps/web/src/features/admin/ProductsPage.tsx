@@ -4,6 +4,7 @@ import { getAdminProducts } from "../../api/adminClient";
 import { useRequest } from "../../api/useRequest";
 import { LoadError } from "../../components/LoadError";
 import { usePageTitle } from "../../lib/usePageTitle";
+import { ResetQaData } from "./ResetQaData";
 
 export function ProductsPage() {
   usePageTitle("Admin products");
@@ -22,6 +23,7 @@ export function ProductsPage() {
       {state.status === "loading" && <p role="status">Loading products…</p>}
       {(state.status === "failed" || state.status === "missing") && <LoadError what="the products" onRetry={retry} />}
       {state.status === "ready" && <ProductTable products={state.data} />}
+      {state.status === "ready" && <ResetQaData onDone={retry} />}
     </>
   );
 }
