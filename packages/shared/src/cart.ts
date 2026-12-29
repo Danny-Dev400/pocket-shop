@@ -36,7 +36,7 @@ export function quoteCart(items: CartItem[], products: ProductSummary[]): Quote 
       continue;
     }
     if (product.stock === 0) {
-      changes.push(`${product.name} sold out, so we removed it.`);
+      changes.push(`Sold out: ${product.name}. We removed it from your cart.`);
       continue;
     }
     if (item.quantity > product.stock) {

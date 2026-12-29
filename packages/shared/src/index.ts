@@ -25,3 +25,4 @@ export type ProductDetails = ProductSummary & { description: string };
 export * from "./cart.js";
 export * from "./customer.js";
 export * from "./money.js";
+export * from "./payment.js";

@@ -70,7 +70,22 @@ export function addToCart(product: ProductSummary, quantity: number) {
   setQuantity(product, Math.min(product.stock, current + quantity));
 }
 
+/** Takes out units that were paid for. Anything added meanwhile, such as in another tab, stays. */
+export function takeFromCart(paid: CartItem[]) {
+  save(
+    items.flatMap((item) => {
+      const quantity = item.quantity - (paid.find(({ slug }) => slug === item.slug)?.quantity ?? 0);
+      return quantity > 0 ? [{ ...item, quantity }] : [];
+    }),
+  );
+}
+
 /** Makes the cart match what the shopper has just been shown. */
 export function acceptQuote({ lines }: Quote) {
-  save(lines.map(({ product, quantity }) => ({ slug: product.slug, quantity, seenPriceCents: product.priceCents })));
+  save(toItems(lines));
+}
+
+/** Quoted lines as cart items, with the prices the shopper has been shown. */
+export function toItems(lines: Quote["lines"]): CartItem[] {
+  return lines.map(({ product, quantity }) => ({ slug: product.slug, quantity, seenPriceCents: product.priceCents }));
 }

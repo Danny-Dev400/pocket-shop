@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { Link } from "react-router";
 import { LoadError } from "../../components/LoadError";
 import { usePageTitle } from "../../lib/usePageTitle";
+import { OrderPaid } from "../checkout/OrderPaid";
 import { CartChanges } from "./CartChanges";
 import { CartLine } from "./CartLine";
 import { CartSummary } from "./CartSummary";
@@ -12,7 +13,7 @@ import { useCartQuote } from "./useCartQuote";
 
 export function CartPage() {
   usePageTitle("Cart");
-  const { state, retry, isEmpty, changes, quote } = useCartQuote();
+  const { state, retry, isEmpty, changes, receipt, quote } = useCartQuote();
   const title = useRef<HTMLHeadingElement>(null);
 
   function remove(product: ProductSummary) {
@@ -21,6 +22,7 @@ export function CartPage() {
     title.current?.focus();
   }
 
+  if (receipt) return <OrderPaid receipt={receipt} earlier />;
   return (
     <>
       <h1 ref={title} tabIndex={-1}>
