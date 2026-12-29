@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import { summary } from "./catalog.js";
 import { type Db, getDb } from "./db/client.js";
 import { orderItems, orders, products } from "./db/schema.js";
@@ -11,14 +11,28 @@ type Outcome = { receipt: Receipt; quote?: undefined } | { quote: Quote; receipt
 
 type Transaction = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-/** The paid order of a checkout, if there is one. */
-export async function findReceipt(checkoutId: string, db: Db | Transaction = getDb()): Promise<Receipt | undefined> {
-  const [order] = await db
-    .select({ number: orders.number, totalCents: orders.totalCents })
-    .from(orders)
-    .where(eq(orders.checkoutId, checkoutId));
-  return order;
+async function readReceipt(db: Db | Transaction, condition: SQL | undefined): Promise<Receipt | undefined> {
+  const [order] = await db.select().from(orders).where(condition);
+  if (!order) return undefined;
+  const lines = await db
+    .select({ name: orderItems.productName, priceCents: orderItems.unitPriceCents, quantity: orderItems.quantity })
+    .from(orderItems)
+    .where(eq(orderItems.orderId, order.id))
+    .orderBy(asc(orderItems.id));
+  const { number, status, createdAt, subtotalCents, shippingCents, totalCents } = order;
+  return { number, status, createdAt: createdAt.toISOString(), lines, subtotalCents, shippingCents, totalCents };
 }
+
+/** The paid order of a checkout, if there is one. */
+export const findReceipt = (checkoutId: string, db: Db | Transaction = getDb()) =>
+  readReceipt(db, eq(orders.checkoutId, checkoutId));
+
+/** Both must match. The caller cannot tell which one failed, so nobody can learn who has bought here. */
+export const findOrder = (number: string, email: string) =>
+  readReceipt(
+    getDb(),
+    and(eq(orders.number, number.trim().toUpperCase()), eq(sql`lower(${orders.email})`, email.trim().toLowerCase())),
+  );
 
 /**
  * Creates a paid order and takes its units from the stock, all or nothing.
@@ -47,30 +61,28 @@ export function placePaidOrder({ checkoutId, customer, items, totalCents }: Purc
       .insert(orders)
       .values({ ...customer, checkoutId, number: newNumber(), status: "paid", subtotalCents, shippingCents, totalCents })
       .onConflictDoNothing({ target: orders.checkoutId })
-      .returning({ id: orders.id, number: orders.number, totalCents: orders.totalCents });
-    if (!order) {
-      // Only when the same checkout is paid twice at once with different products.
-      const receipt = await findReceipt(checkoutId, tx);
-      if (!receipt) throw new Error("The order was neither created nor found");
-      return { receipt };
+      .returning({ id: orders.id });
+    // Without a new order, the same checkout was paid at this very moment with different products.
+    if (order) {
+      await tx.insert(orderItems).values(
+        quote.lines.map(({ product, quantity }) => ({
+          orderId: order.id,
+          productId: product.id,
+          productName: product.name,
+          unitPriceCents: product.priceCents,
+          quantity,
+        })),
+      );
+      for (const { product, quantity } of quote.lines) {
+        await tx
+          .update(products)
+          .set({ stock: sql`${products.stock} - ${quantity}` })
+          .where(eq(products.id, product.id));
+      }
     }
-
-    await tx.insert(orderItems).values(
-      quote.lines.map(({ product, quantity }) => ({
-        orderId: order.id,
-        productId: product.id,
-        productName: product.name,
-        unitPriceCents: product.priceCents,
-        quantity,
-      })),
-    );
-    for (const { product, quantity } of quote.lines) {
-      await tx
-        .update(products)
-        .set({ stock: sql`${products.stock} - ${quantity}` })
-        .where(eq(products.id, product.id));
-    }
-    return { receipt: { number: order.number, totalCents: order.totalCents } };
+    const receipt = await findReceipt(checkoutId, tx);
+    if (!receipt) throw new Error("The order was neither created nor found");
+    return { receipt };
   });
 }
 

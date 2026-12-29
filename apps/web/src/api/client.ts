@@ -63,3 +63,5 @@ export const postOrder = (purchase: Purchase) => post<Receipt>("/orders", purcha
 /** The receipt of a purchase, or null while it has not been paid. */
 export const getReceipt = (checkoutId: string, signal?: AbortSignal) =>
   request<{ receipt: Receipt | null }>(`/orders/receipt/${checkoutId}`, { signal });
+
+export const findOrder = (number: string, email: string) => post<Receipt>("/orders/lookup", { number, email });

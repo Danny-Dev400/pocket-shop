@@ -1,7 +1,8 @@
-import { formatCents, type Receipt } from "@pocket-shop/shared";
+import type { Receipt } from "@pocket-shop/shared";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { usePageTitle } from "../../lib/usePageTitle";
+import { OrderDetails } from "../orders/OrderDetails";
 
 type Props = {
   receipt: Receipt;
@@ -25,9 +26,10 @@ export function OrderPaid({ receipt, earlier = false }: Props) {
       </h1>
       {earlier && <p>Your last payment did go through, so we have not charged you again.</p>}
       <p>
-        Your order <strong>{receipt.number}</strong> is paid. The total was {formatCents(receipt.totalCents)}.
+        Your order is paid. Keep its number: with it and your email you can <Link to="/orders">find it later</Link>.
       </p>
-      <p>Keep the order number. This is a demo, so nothing will be delivered.</p>
+      <OrderDetails order={receipt} />
+      <p>This is a demo, so nothing will be delivered.</p>
       <Link to="/">See all products</Link>
     </>
   );

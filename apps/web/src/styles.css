@@ -404,6 +404,32 @@ button[aria-disabled="true"] {
   gap: 1rem;
 }
 
+.order {
+  max-width: 28rem;
+  margin-block: 1.5rem;
+}
+
+.find-order button {
+  margin-top: 1.5rem;
+}
+
+.find-problem {
+  max-width: 28rem;
+  color: var(--error);
+  font-weight: 600;
+}
+
+.order .number {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.site-footer a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 .details-form,
 .deliver-to {
   padding-top: 1.5rem;
