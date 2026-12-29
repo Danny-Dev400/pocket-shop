@@ -2,8 +2,9 @@ import { Hono } from "hono";
 import { requireAdmin, signIn, signOut } from "../admin/auth.js";
 import { listOrders } from "../admin/orders.js";
 import { createProduct, listProducts, updateProduct } from "../admin/products.js";
+import { resetQaData } from "../db/reset-qa.js";
 import { limitBody, readBody } from "../requests.js";
-import { type AdminOrdersPage, type AdminProduct, checkProduct } from "../shared.js";
+import { type AdminOrdersPage, type AdminProduct, checkProduct, environmentOf } from "../shared.js";
 
 export const admin = new Hono();
 
@@ -54,6 +55,11 @@ admin.put("/products/:id{[0-9]{1,9}}", async (c) => {
   if (outcome.result === "missing") return c.json({ error: "Product not found" }, 404);
   if (outcome.result === "stock_changed") return c.json({ error: "stock_changed", stock: outcome.stock }, 409);
   return c.json<AdminProduct>(outcome.product);
+});
+
+admin.post("/reset", async (c) => {
+  if (environmentOf(process.env) !== "qa") return c.notFound();
+  return c.json({ products: await resetQaData() });
 });
 
 admin.get("/orders", async (c) => {
