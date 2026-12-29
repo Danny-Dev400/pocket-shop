@@ -61,6 +61,8 @@ Changing the password ends every open session. After 5 failed attempts from the 
 2. A pull request describes what changed and what to check.
 3. Vercel builds a preview for the pull request and publishes `main` to production.
 
+Released versions and their known issues are in the [changelog](CHANGELOG.md).
+
 The footer shows the version, plus the commit when the site runs on Vercel. Include both in every bug report.
 
 ## Tests
