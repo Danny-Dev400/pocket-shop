@@ -1,5 +1,5 @@
 import { type Context, Hono } from "hono";
-import { findReceipt, placePaidOrder } from "../orders.js";
+import { findOrder, findReceipt, placePaidOrder } from "../orders.js";
 import { limitBody, readBody, readItems } from "../requests.js";
 import {
   checkCustomer,
@@ -46,6 +46,17 @@ orders.get("/receipt/:checkoutId", async (c) => {
   const checkoutId = c.req.param("checkoutId");
   const receipt = UUID.test(checkoutId) ? await findReceipt(checkoutId) : undefined;
   return c.json<{ receipt: Receipt | null }>({ receipt: receipt ?? null });
+});
+
+/** A POST, so the email never ends up in an address, a history or a log. */
+orders.post("/lookup", limitBody, async (c) => {
+  c.header("Cache-Control", "no-store");
+  const { number, email } = await readBody(c);
+  const order =
+    typeof number === "string" && typeof email === "string" && !/\0/.test(number + email)
+      ? await findOrder(number, email)
+      : undefined;
+  return order ? c.json<Receipt>(order) : c.json({ error: "Order not found" }, 404);
 });
 
 /** "No response" is the worst case on purpose: the payment went through, but the answer got lost. */

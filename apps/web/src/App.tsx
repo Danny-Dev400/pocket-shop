@@ -5,6 +5,7 @@ import { SiteHeader } from "./components/SiteHeader";
 import { CartPage } from "./features/cart/CartPage";
 import { CheckoutPage } from "./features/checkout/CheckoutPage";
 import { HomePage } from "./features/home/HomePage";
+import { FindOrderPage } from "./features/orders/FindOrderPage";
 import { ProductPage } from "./features/product/ProductPage";
 
 const router = createBrowserRouter([
@@ -18,6 +19,7 @@ const router = createBrowserRouter([
           { path: "products/:slug", element: <ProductPage /> },
           { path: "cart", element: <CartPage /> },
           { path: "checkout", element: <CheckoutPage /> },
+          { path: "orders", element: <FindOrderPage /> },
           { path: "*", element: <NotFound what="Page" /> },
         ],
       },

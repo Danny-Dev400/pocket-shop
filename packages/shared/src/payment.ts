@@ -5,8 +5,21 @@ export const paymentResults = ["approved", "declined", "no_response"] as const;
 
 export type PaymentResult = (typeof paymentResults)[number];
 
-/** What a paid order answers. */
-export type Receipt = { number: string; totalCents: number };
+/**
+ * What a shopper can see about an order. It leaves out name, email and address on purpose:
+ * finding an order must never reveal personal data.
+ */
+export type Receipt = {
+  number: string;
+  status: "pending" | "paid";
+  /** ISO 8601 date and time. */
+  createdAt: string;
+  /** Names and prices as they were when the order was paid. */
+  lines: { name: string; priceCents: number; quantity: number }[];
+  subtotalCents: number;
+  shippingCents: number;
+  totalCents: number;
+};
 
 /** Why POST /api/orders did not end in a paid order. */
 export type PaymentProblem =
